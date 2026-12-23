@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>TrafficPulse · API load testing</title>
+    <meta
+      name="description"
+      content="A workspace for API performance tests. Measure local HTTP traffic or simulate load profiles and compare runs."
+    />
+    <meta name="theme-color" content="#080808" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="TrafficPulse · API performance testing" />
+    <meta
+      property="og:description"
+      content="Simulate API and webhook traffic with up to 500 virtual users. Watch latency and throughput change in real time."
+    />
+    <meta property="og:image" content="assets/social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="assets/social.png" />
+    <meta
+      name="twitter:image:alt"
+      content="TrafficPulse. Find your breaking point. A green waveform shows simulated traffic."
+    />
+    <link rel="icon" href="assets/pulse.svg" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/launch.css" />
+    <link rel="stylesheet" href="css/live.css" />
+  </head>
+  <body class="at-home">
+    <div id="landing">
+      <section id="overview" class="launch">
+        <header class="home-nav">
+          <a class="home-brand" href="#overview"
+            ><img width="42" height="36" src="assets/pulse.svg" alt="" />TrafficPulse</a
+          >
+          <nav aria-label="Website">
+            <a href="#overview" aria-current="page">Overview</a>
+            <a href="#workflow">How it works</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <div class="home-tools">
+            <a class="home-live" href="#live">Live tests <span>↗</span></a>
+            <a class="app-link" href="#studio">Open studio <i data-icon="terminal"></i></a>
+            <button id="home-menu" aria-expanded="false" aria-label="Open navigation">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
+                <path d="M2 8h20M2 16h20" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div class="hero-stage">
+          <div class="hero-copy">
+            <div class="overline"><span></span>API performance testing</div>
+            <h1>See how your API<br /><em>handles load.</em></h1>
+            <p>
+              Measure real requests against a local API or simulate up to 500 users. Track
+              throughput, spot slow responses and compare runs.
+            </p>
+            <div class="hero-actions">
+              <a class="launch-btn" href="#live"
+                >Run a live test <span aria-hidden="true">→</span></a
+              >
+              <button class="demo-btn" id="hero-demo">
+                <i data-icon="play"></i>Try 10s simulation
+              </button>
+            </div>
+          </div>
+          <section class="preview" aria-label="Simulation preview">
+            <header>
+              <i data-icon="activity"></i>Performance preview <small>Simulation</small>
+            </header>
+            <div class="preview-stats">
+              <div>Avg. throughput<strong id="home-rps"></strong></div>
+              <div>P95 latency<strong id="home-latency"></strong></div>
+              <div>Error rate<strong id="home-errors"></strong></div>
+            </div>
+            <div id="home-chart"></div>
+            <div class="home-axis">
+              <span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span
+              ><span>10s</span>
+            </div>
+            <div class="synth">
+              <label for="density">Virtual users</label
+              ><input id="density" type="range" min="1" max="500" value="100" /><output
+                id="load-label"
+                for="density"
+                >100</output
+              >
+            </div>
+          </section>
+        </div>
+        <div class="capabilities">
+          <div>
+            <i data-icon="terminal"></i>
+            <h3>Real HTTP traffic</h3>
+            <p>Test three local endpoints with predictable delays, errors and timeouts.</p>
+          </div>
+          <div>
+            <i data-icon="sliders"></i>
+            <h3>Adjustable load</h3>
+            <p>Start users together or ramp up slowly. Set a request rate for live runs.</p>
+          </div>
+          <div>
+            <i data-icon="history"></i>
+            <h3>Run history</h3>
+            <p>Review response times, compare performance and export the results.</p>
+          </div>
+        </div>
+      </section>
+      <section id="workflow" class="home-section">
+        <div class="overline"><span></span>How it works</div>
+        <div class="walkthrough">
+          <div>
+            <h2>Try a simulation</h2>
+            <div id="walk-steps">
+              <button data-step="0" aria-pressed="true">
+                <strong>Set the request</strong
+                ><small
+                  >Pick a method and configure query parameters, headers, authentication and a JSON
+                  body.</small
+                >
+              </button>
+              <button data-step="1" aria-pressed="false">
+                <strong>Shape the traffic</strong
+                ><small
+                  >Start everyone at once or ramp up gradually. Choose how many users to simulate
+                  and how long to run.</small
+                >
+              </button>
+              <button data-step="2" aria-pressed="false">
+                <strong>Inspect the slowdown</strong
+                ><small
+                  >Follow throughput and latency every half second. Check the error log and compare
+                  runs side by side.</small
+                >
+              </button>
+            </div>
+          </div>
+          <div class="walk-screen">
+            <div class="walk-top">
+              <img src="assets/pulse.svg" alt="" width="30" />Interactive preview<span
+                >Simulated</span
+              >
+            </div>
+            <div id="preview-stage"></div>
+            <div class="walk-base">
+              <span id="sample-load">100 virtual users</span
+              ><button id="walk-next">Set load</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="faq" class="home-section">
+        <div>
+          <div class="overline"><span></span>FAQ</div>
+          <h2>Common questions</h2>
+        </div>
+        <div class="answers">
+          <details open>
+            <summary>Does this version send real traffic?</summary>
+            <p>
+              Live tests send real HTTP requests to a service bundled with TrafficPulse. The
+              simulation studio generates sample metrics in the browser.
+            </p>
+          </details>
+          <details>
+            <summary>Which endpoints can I try?</summary>
+            <p>
+              Live tests use the built-in catalog, orders and shipping endpoints. In the simulation
+              studio, use a sample API or enter a public HTTP or HTTPS URL. The editor supports GET,
+              POST, PUT, PATCH and DELETE. Use sample credentials only.
+            </p>
+          </details>
+          <details>
+            <summary>How do I unlock 500 virtual users?</summary>
+            <p>
+              The sample domain is ready for 500 users. Other domains start at 20. Open Domains in
+              the studio to try the DNS or hosted-file verification flow. You won’t need to change
+              any records for the demo.
+            </p>
+          </details>
+          <details>
+            <summary>What does P95 latency mean?</summary>
+            <p>
+              If P95 is 180 ms, 95% of requests finished in 180 ms or less. The remaining 5% took
+              longer. You can switch between P50, P95, P99 and maximum latency on the chart.
+            </p>
+          </details>
+          <details>
+            <summary>Where are my results saved?</summary>
+            <p>
+              Live reports stay in PostgreSQL, linked to this browser by a workspace cookie.
+              Simulation history keeps up to 50 runs in this browser. Custom header values, query
+              strings and request bodies are cleared on refresh. Export a JSON report, a CSV
+              timeline or an anonymous image of your results.
+            </p>
+          </details>
+        </div>
+      </section>
+      <footer class="home-footer">
+        <a class="home-brand" href="#overview"
+          ><img width="36" height="32" src="assets/pulse.svg" alt="" />TrafficPulse</a
+        ><a class="launch-btn" href="#studio">Open studio <i data-icon="terminal"></i></a>
+      </footer>
+    </div>
+    <button id="shade" aria-label="Close sidebar" data-action="menu"></button>
+    <aside id="sidebar">
+      <div class="brandrow">
+        <a class="brand" title="Back to the launch page" href="#overview"
+          ><img width="37" height="34" src="assets/pulse.svg" alt="" />TrafficPulse</a
+        >
+        <button
+          class="iconbtn"
+          data-action="menu"
+          aria-label="Collapse sidebar"
+          title="Collapse sidebar"
+        >
+          <i data-icon="panel"></i>
+        </button>
+      </div>
+      <div class="sidecontent">
+        <nav aria-label="Workspace">
+          <a href="#studio"><i data-icon="terminal"></i>Simulation studio</a>
+          <a href="#live"><i data-icon="activity"></i>Live tests</a>
+          <a href="#history"><i data-icon="history"></i>Simulation history</a>
+          <a href="#domains"><i data-icon="globe"></i>Demo domains</a>
+        </nav>
+        <div class="sidehead">
+          <span>Collections</span
+          ><button
+            class="iconbtn"
+            aria-label="New collection"
+            title="New collection"
+            data-action="collection"
+          >
+            <i data-icon="plus"></i>
+          </button>
+        </div>
+        <div id="collections"></div>
+      </div>
+      <div class="sidefoot">
+        <div class="wavebox">
+          <svg id="wave" aria-hidden="true" viewBox="0 0 246 105" preserveAspectRatio="none"></svg>
+        </div>
+        <button class="mode" data-action="demo">
+          <span class="signal"></span><span id="mode-title">Simulation mode</span
+          ><i data-icon="info"></i>
+        </button>
+        <button class="help" data-action="keys">
+          <i data-icon="keyboard"></i>Keyboard shortcuts
+        </button>
+      </div>
+    </aside>
+    <div class="workbench">
+      <header class="topbar">
+        <button class="iconbtn" id="show-menu" data-action="menu" aria-label="Open sidebar">
+          <i data-icon="panel"></i>
+        </button>
+        <div id="open-tabs" aria-label="Open requests"></div>
+        <button class="iconbtn" data-action="new" title="New test" aria-label="New test">
+          <i data-icon="plus"></i>
+        </button>
+        <div class="tools">
+          <button class="quick" data-action="commands" aria-label="Search tests and commands">
+            <i data-icon="search"></i><span>Quick find</span><kbd>Ctrl K</kbd>
+          </button>
+          <button
+            class="iconbtn"
+            id="theme"
+            data-action="theme"
+            title="Switch theme"
+            aria-label="Switch theme"
+          ></button>
+          <button id="avatar" data-action="profile" aria-label="Workspace preferences">JS</button>
+        </div>
+      </header>
+      <main>
+        <section id="studio">
+          <div class="editor">
+            <div class="titlebar">
+              <div class="heading">
+                <span class="crumb"
+                  ><i data-icon="folder"></i><span id="collection-name"></span
+                  ><span class="slash">/</span></span
+                >
+                <h1 id="title">List products</h1>
+                <button
+                  class="iconbtn"
+                  data-action="rename"
+                  title="Rename test"
+                  aria-label="Rename test"
+                >
+                  <i data-icon="edit"></i>
+                </button>
+              </div>
+              <div class="actions">
+                <button
+                  class="iconbtn"
+                  data-action="reset"
+                  title="Reset changes"
+                  aria-label="Reset changes"
+                >
+                  <i data-icon="reset"></i>
+                </button>
+                <div class="split">
+                  <button class="btn" data-action="save" title="Save test (Ctrl S)">
+                    <i data-icon="save"></i>Save</button
+                  ><button class="btn" data-action="save-as" title="Save as" aria-label="Save as">
+                    <i data-icon="down"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <form id="config" novalidate autocomplete="off">
+              <div class="request">
+                <div class="address">
+                  <div class="selectwrap">
+                    <select id="method" aria-label="HTTP method">
+                      <option>GET</option>
+                      <option>POST</option>
+                      <option>PUT</option>
+                      <option>PATCH</option>
+                      <option>DELETE</option>
+                    </select>
+                    <i data-icon="down"></i>
+                  </div>
+                  <input
+                    type="url"
+                    id="url"
+                    aria-label="Target URL"
+                    placeholder="Enter an HTTP or HTTPS endpoint"
+                    spellcheck="false"
+                    aria-describedby="url-error"
+                  />
+                  <button type="button" id="trust" data-action="trust"></button>
+                </div>
+                <button id="run" class="btn primary" type="submit">
+                  <i data-icon="play"></i>Run test<kbd>Ctrl ↵</kbd>
+                </button>
+              </div>
+              <p id="url-error" class="error" role="alert" hidden></p>
+              <div class="edit-tabs">
+                <div id="editor-tabs" class="tabstrip" aria-label="Request settings">
+                  <button type="button" data-pane="profile" aria-pressed="true">
+                    <i data-icon="sliders"></i>Load profile
+                  </button>
+                  <button type="button" data-pane="params">
+                    Params <span class="counter" id="param-count"></span>
+                  </button>
+                  <button type="button" data-pane="headers">
+                    Headers <span class="counter" id="header-count"></span>
+                  </button>
+                  <button type="button" data-pane="body">
+                    Body<span class="used" id="body-indicator" hidden></span>
+                  </button>
+                  <button type="button" data-pane="auth">
+                    <i data-icon="lock"></i>Auth<span
+                      class="used"
+                      id="auth-indicator"
+                      hidden
+                    ></span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  data-action="collapse"
+                  class="iconbtn"
+                  id="collapse"
+                  aria-label="Collapse editor"
+                  title="Collapse editor"
+                >
+                  <i data-icon="down"></i>
+                </button>
+              </div>
+              <fieldset id="controls">
+                <div id="profile-pane" class="profile-grid">
+                  <div class="user-field">
+                    <div class="row field-label">
+                      <label for="users"><i data-icon="users"></i>Virtual users</label>
+                      <input
+                        type="number"
+                        inputmode="numeric"
+                        id="users"
+                        min="1"
+                        max="500"
+                        step="1"
+                        aria-describedby="user-error"
+                      />
+                    </div>
+                    <div class="track">
+                      <input
+                        type="range"
+                        id="slider"
+                        min="1"
+                        max="500"
+                        aria-label="Virtual users"
+                      />
+                      <div class="row ends"><span>1</span><span id="maximum">500</span></div>
+                    </div>
+                    <p id="user-error" class="error" role="alert" hidden></p>
+                  </div>
+                  <div>
+                    <div id="duration-label" class="field-label">
+                      <i data-icon="timer"></i>Duration
+                    </div>
+                    <div
+                      id="duration"
+                      class="choices"
+                      role="group"
+                      aria-labelledby="duration-label"
+                    >
+                      <button type="button" data-duration="10">10s</button>
+                      <button type="button" data-duration="30">30s</button>
+                      <button type="button" data-duration="60">60s</button>
+                      <button type="button" data-duration="120">120s</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div id="pattern-label" class="field-label">
+                      <i data-icon="activity"></i>Traffic pattern
+                    </div>
+                    <div id="patterns" class="choices" role="group" aria-labelledby="pattern-label">
+                      <button type="button" data-pattern="spike" title="Start every user at once">
+                        <svg viewBox="0 0 26 20" aria-hidden="true">
+                          <path d="M1 17H6V3H25V18H1Z" />
+                          <path d="M1 17H6V3H25" /></svg
+                        >Instant spike
+                      </button>
+                      <button
+                        type="button"
+                        data-pattern="ramp"
+                        title="Increase users steadily through the run"
+                      >
+                        <svg viewBox="0 0 26 20" aria-hidden="true">
+                          <path d="M1 17L21 3H25V18H1Z" />
+                          <path d="M1 17L21 3H25" /></svg
+                        >Linear ramp
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div id="inline-editor" hidden></div>
+              </fieldset>
+            </form>
+          </div>
+          <section id="output" class="output">
+            <div class="resulthead">
+              <div class="heading">
+                <h2>Test results</h2>
+                <span id="state"></span><span id="clock"></span>
+              </div>
+              <div class="actions">
+                <button
+                  class="btn flat"
+                  id="compare-quick"
+                  data-action="compare-quick"
+                  aria-label="Compare runs"
+                >
+                  <i data-icon="compare"></i><span>Compare</span>
+                </button>
+                <button
+                  class="btn flat"
+                  id="export"
+                  data-action="export"
+                  aria-label="Export report"
+                >
+                  <i data-icon="download"></i><span>Export</span>
+                </button>
+                <button class="btn" id="share" data-action="share" aria-label="Share results">
+                  <i data-icon="share"></i><span>Share</span>
+                </button>
+              </div>
+            </div>
+            <div class="metrics" id="metrics"></div>
+            <section class="panel graph" id="graph">
+              <div class="panelhead">
+                <h2>Performance</h2>
+                <div class="legend">
+                  <button data-action="throughput" aria-pressed="true">
+                    <b></b>Throughput <span>(RPS)</span>
+                  </button>
+                  <div class="latency-key">
+                    <button data-action="latency" aria-pressed="true">
+                      <b></b>Latency <span>(ms)</span>
+                    </button>
+                    <div class="selectwrap">
+                      <select id="percentile" aria-label="Latency percentile">
+                        <option>P50</option>
+                        <option selected>P95</option>
+                        <option>P99</option>
+                        <option>Max</option></select
+                      ><i data-icon="down"></i>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn danger" data-action="end" id="stop-large" hidden>
+                  Stop test
+                </button>
+                <button
+                  class="iconbtn"
+                  id="expand"
+                  data-action="expand"
+                  title="Expand chart"
+                  aria-label="Expand chart"
+                >
+                  <i data-icon="expand"></i>
+                </button>
+              </div>
+              <div
+                class="plot"
+                id="plot"
+                tabindex="0"
+                role="group"
+                aria-label="Performance chart. Use left and right keys to inspect samples."
+              >
+                <svg id="chart" aria-hidden="true"></svg>
+                <div id="tooltip" hidden></div>
+              </div>
+            </section>
+            <section class="panel details">
+              <div id="tabs" class="tabstrip">
+                <button data-tab="summary" aria-pressed="true">Summary</button>
+                <button data-tab="responses">Response codes</button>
+                <button data-tab="errors">
+                  Error log <span class="counter" id="error-count"></span>
+                </button>
+              </div>
+              <div id="detail"></div>
+            </section>
+          </section>
+        </section>
+        <section class="page" id="live" hidden>
+          <div class="pagehead">
+            <h1>Live tests</h1>
+            <span class="local-label">Local HTTP service</span>
+          </div>
+          <form id="live-form" class="panel">
+            <fieldset id="live-settings">
+              <label>Endpoint<select name="target" required></select></label>
+              <label
+                >Users<select name="users">
+                  <option>1</option>
+                  <option selected>2</option>
+                </select></label
+              >
+              <label
+                >Pattern<select name="pattern">
+                  <option value="spike">Instant spike</option>
+                  <option value="ramp">Linear ramp</option>
+                </select></label
+              >
+              <label
+                >Duration<select name="duration">
+                  <option value="5">5 seconds</option>
+                  <option value="10">10 seconds</option>
+                </select></label
+              >
+              <label
+                >Starts / sec<select name="maxRps">
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                  <option selected>5</option>
+                </select></label
+              >
+            </fieldset>
+            <div class="live-actions">
+              <p id="target-info"></p>
+              <button class="btn primary" id="live-submit" disabled>Run live test</button>
+            </div>
+          </form>
+          <p id="live-message" role="status"></p>
+          <section id="live-report" hidden>
+            <div class="resulthead">
+              <h2 id="report-title"></h2>
+              <div class="actions">
+                <button class="btn" id="live-json">JSON</button
+                ><button class="btn" id="live-csv">CSV</button>
+              </div>
+            </div>
+            <p id="report-profile"></p>
+            <div id="live-metrics" class="metrics"></div>
+            <div class="panel live-plot">
+              <div class="resulthead">
+                <h2>Timeline</h2>
+                <select id="live-series" aria-label="Timeline metric">
+                  <option value="rps">Throughput · RPS</option>
+                  <option value="p95">P95 · ms</option>
+                  <option value="p50">P50 · ms</option>
+                  <option value="p99">P99 · ms</option>
+                  <option value="max">Max · ms</option>
+                </select>
+              </div>
+              <div id="live-chart"></div>
+              <div id="outcomes"></div>
+            </div>
+            <details class="panel">
+              <summary>Inspect time windows</summary>
+              <div class="table-scroll" id="live-windows"></div>
+            </details>
+          </section>
+          <div class="resulthead">
+            <h2>Live history</h2>
+            <div class="actions">
+              <button id="refresh-live" class="btn">Refresh</button
+              ><button id="older-live" class="btn" hidden>Load more</button>
+            </div>
+          </div>
+          <div class="panel table-scroll" id="live-history"></div>
+        </section>
+        <section class="page" id="history" hidden></section>
+        <section class="page" id="domains" hidden></section>
+      </main>
+    </div>
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="announce" class="sr" role="status"></div>
+    <script src="js/simulation.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/share.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/workspace.js"></script>
+    <script src="js/studio/run.js"></script>
+    <script src="js/studio/report.js"></script>
+    <script src="js/studio/history.js"></script>
+    <script src="js/studio/domains.js"></script>
+    <script src="js/studio/editor.js"></script>
+    <script src="js/studio/tools.js"></script>
+    <script src="js/events.js"></script>
+    <script type="module" src="js/live/index.js"></script>
+    <script src="js/launch.js"></script>
+  </body>
+</html>

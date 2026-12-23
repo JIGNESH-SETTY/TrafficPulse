@@ -1,0 +1,141 @@
+/* Live workspace shares the studio palette, typography and table components. */
+#live {
+  max-width: 1440px;
+  margin: auto;
+}
+body:has(#live:not([hidden]))
+  :is(.sidefoot .mode, #open-tabs, .topbar [data-action='new'], .wavebox) {
+  display: none;
+}
+.local-label {
+  color: var(--blue);
+  font: 13px var(--mono);
+}
+#live-form,
+.live-plot,
+#live details {
+  padding: var(--pad);
+}
+#live-settings {
+  display: grid;
+  grid-template-columns: 2fr 0.7fr 1.1fr 1fr 0.8fr;
+  gap: 15px;
+}
+#live label,
+#live p,
+#outcomes {
+  color: var(--muted);
+  font-size: 14px;
+}
+#live select {
+  appearance: auto;
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  max-width: 100%;
+}
+#live-settings select {
+  margin-top: 8px;
+  width: 100%;
+}
+#live-settings label {
+  min-width: 0;
+}
+.live-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+#live-submit {
+  min-width: 126px;
+  justify-content: center;
+}
+#live-message:not(:empty) {
+  padding: 12px 0;
+  color: var(--warn);
+}
+#live .resulthead {
+  margin: 20px 0 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#live .live-plot .resulthead {
+  margin-top: 0;
+}
+#live-report {
+  scroll-margin-top: 20px;
+}
+#live-report .panel {
+  margin-top: 14px;
+}
+#live .value {
+  margin-top: 10px;
+}
+#live .resulthead .btn {
+  width: auto;
+  padding: 0 12px;
+  justify-content: center;
+}
+#live-chart {
+  overflow: auto;
+}
+#live-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 490px;
+  max-height: 280px;
+  fill: var(--muted);
+  font: 13px var(--mono);
+}
+#outcomes {
+  line-height: 1.8;
+  margin-top: 10px;
+}
+#live summary {
+  font-size: 14px;
+  color: var(--text);
+}
+#live summary + div {
+  margin-top: 16px;
+}
+#live .selected {
+  background: var(--tint);
+}
+#live-history .sub {
+  display: block;
+}
+#live-history .link {
+  font-family: var(--mono);
+}
+@media (max-width: 1100px) {
+  #live-settings {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #live-settings label:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 680px) {
+  #live-settings {
+    grid-template-columns: 1fr 1fr;
+  }
+  .live-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  #live .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  #live .value {
+    font-size: 20px;
+  }
+  #live .unit {
+    font-size: 12px;
+  }
+}
