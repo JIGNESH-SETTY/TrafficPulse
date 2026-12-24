@@ -1,5 +1,8 @@
 # TrafficPulse
 
+<img width="953" height="367" alt="image" src="https://github.com/user-attachments/assets/100a04df-c8be-4241-870d-727eb910b25d" />
+
+
 TrafficPulse is a small API performance testing app built with Node.js, Express, PostgreSQL and browser JavaScript. Run a test, inspect response times and errors, then compare the report with a previous run.
 
 | What you want to do | Where to start |
