@@ -64,8 +64,8 @@
             <div class="overline"><span></span>API performance testing</div>
             <h1>See how your API<br /><em>handles load.</em></h1>
             <p>
-              Measure real requests against a local API or simulate up to 500 users. Track
-              throughput, spot slow responses and compare runs.
+              Measure real requests against your API or simulate up to 500 users. Track throughput,
+              spot slow responses and compare runs.
             </p>
             <div class="hero-actions">
               <a class="launch-btn" href="#live"
@@ -104,7 +104,7 @@
           <div>
             <i data-icon="terminal"></i>
             <h3>Real HTTP traffic</h3>
-            <p>Test three local endpoints with predictable delays, errors and timeouts.</p>
+            <p>Test your own API or explore predictable delays and errors with sample APIs.</p>
           </div>
           <div>
             <i data-icon="sliders"></i>
@@ -170,16 +170,17 @@
           <details open>
             <summary>Does this version send real traffic?</summary>
             <p>
-              Live tests send real HTTP requests to a service bundled with TrafficPulse. The
+              Live tests send real HTTP requests to your chosen API or a bundled example. The
               simulation studio generates sample metrics in the browser.
             </p>
           </details>
           <details>
             <summary>Which endpoints can I try?</summary>
             <p>
-              Live tests use the built-in catalog, orders and shipping endpoints. In the simulation
-              studio, use a sample API or enter a public HTTP or HTTPS URL. The editor supports GET,
-              POST, PUT, PATCH and DELETE. Use sample credentials only.
+              Live tests support your local development API, approved HTTPS URLs and three sample
+              endpoints. In the simulation studio, use a sample API or enter a public HTTP or HTTPS
+              URL. The editor supports GET, POST, PUT, PATCH and DELETE. Use sample credentials
+              only.
             </p>
           </details>
           <details>
@@ -200,10 +201,10 @@
           <details>
             <summary>Where are my results saved?</summary>
             <p>
-              Live reports stay in PostgreSQL, linked to this browser by a workspace cookie.
-              Simulation history keeps up to 50 runs in this browser. Custom header values, query
-              strings and request bodies are cleared on refresh. Export a JSON report, a CSV
-              timeline or an anonymous image of your results.
+              Live reports stay in PostgreSQL. Sign in to reopen your account reports from another
+              browser, or keep using your guest workspace. Simulation history keeps up to 50 runs in
+              this browser. Custom header values, query strings and request bodies are cleared on
+              refresh. Export a JSON report, a CSV timeline or an anonymous image of your results.
             </p>
           </details>
         </div>
@@ -231,7 +232,7 @@
       </div>
       <div class="sidecontent">
         <nav aria-label="Workspace">
-          <a href="#studio"><i data-icon="terminal"></i>Simulation studio</a>
+          <a href="#studio"><i data-icon="terminal"></i>Test studio</a>
           <a href="#live"><i data-icon="activity"></i>Live tests</a>
           <a href="#history"><i data-icon="history"></i>Simulation history</a>
           <a href="#domains"><i data-icon="globe"></i>Demo domains</a>
@@ -345,8 +346,11 @@
                   />
                   <button type="button" id="trust" data-action="trust"></button>
                 </div>
+                <button type="button" class="btn" id="studio-live">
+                  <i data-icon="activity"></i>Test URL live
+                </button>
                 <button id="run" class="btn primary" type="submit">
-                  <i data-icon="play"></i>Run test<kbd>Ctrl ↵</kbd>
+                  <i data-icon="play"></i>Simulate<kbd>Ctrl ↵</kbd>
                 </button>
               </div>
               <p id="url-error" class="error" role="alert" hidden></p>
@@ -543,7 +547,10 @@
         <section class="page" id="live" hidden>
           <div class="pagehead">
             <h1>Live tests</h1>
-            <span class="local-label">Local HTTP service</span>
+            <div class="actions account-actions">
+              <span class="local-label" id="service-status" role="status">Connecting…</span>
+              <button id="account-open" class="btn" disabled>Sign in</button>
+            </div>
           </div>
           <form id="live-form" class="panel">
             <fieldset id="live-settings">
@@ -576,6 +583,70 @@
                 </select></label
               >
             </fieldset>
+            <fieldset id="custom-target" hidden disabled>
+              <label
+                >Method<select name="method" id="live-method">
+                  <option>GET</option>
+                  <option>POST</option>
+                  <option>PUT</option>
+                  <option>PATCH</option>
+                  <option>DELETE</option>
+                </select></label
+              >
+              <label for="live-url">Endpoint URL</label>
+              <input
+                type="url"
+                name="url"
+                id="live-url"
+                required
+                maxlength="1024"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="http://localhost:4000/api/products"
+              />
+              <p>
+                Use a development port or DNS-verified HTTPS URL. URLs appear in reports. Configure
+                credentials, headers, query and JSON in requests.local.
+              </p>
+              <label
+                >Request template<input
+                  name="template"
+                  id="live-template"
+                  placeholder="Optional for GET"
+                  pattern="[a-zA-Z0-9_\-]{1,48}"
+              /></label>
+              <p id="workspace-id"></p>
+              <label class="consent" id="write-label" hidden
+                ><input type="checkbox" id="write-confirm" />I understand this can repeatedly change
+                or delete test data.</label
+              >
+              <p></p>
+              <label class="consent"
+                ><input id="authorized" type="checkbox" required />I have permission to load test
+                this endpoint.</label
+              >
+            </fieldset>
+            <div class="limits">
+              <span>Performance targets</span>
+              <label
+                >P95 ≤
+                <input type="number" name="p95" value="300" min="1" max="10000" required />
+                ms</label
+              >
+              <label
+                >Errors ≤
+                <input
+                  type="number"
+                  name="errorRate"
+                  value="5"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  required
+                />
+                %</label
+              >
+            </div>
             <div class="live-actions">
               <p id="target-info"></p>
               <button class="btn primary" id="live-submit" disabled>Run live test</button>
@@ -591,6 +662,7 @@
               </div>
             </div>
             <p id="report-profile"></p>
+            <div id="grade" role="status" hidden></div>
             <div id="live-metrics" class="metrics"></div>
             <div class="panel live-plot">
               <div class="resulthead">
@@ -618,12 +690,78 @@
               ><button id="older-live" class="btn" hidden>Load more</button>
             </div>
           </div>
+          <div id="history-filters">
+            <input
+              type="search"
+              id="filter-text"
+              placeholder="Search loaded runs by endpoint"
+              aria-label="Search loaded runs by endpoint"
+            />
+            <select id="filter-outcome" aria-label="Filter results">
+              <option value="">All results</option>
+              <option value="passed">Targets met</option>
+              <option value="missed">Targets missed</option>
+              <option value="stopped">Stopped</option>
+              <option value="failed">Failed</option>
+            </select>
+            <span id="filter-count"></span>
+          </div>
           <div class="panel table-scroll" id="live-history"></div>
         </section>
         <section class="page" id="history" hidden></section>
         <section class="page" id="domains" hidden></section>
       </main>
     </div>
+    <dialog id="account-dialog" aria-labelledby="account-title">
+      <form id="account-form">
+        <div class="dialoghead">
+          <h2 id="account-title">Sign in</h2>
+          <button type="button" class="iconbtn" id="account-close" aria-label="Close account">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div class="dialogbody">
+          <p id="account-info"></p>
+          <div id="account-fields">
+            <label
+              >Username<input
+                name="username"
+                autocomplete="username"
+                required
+                minlength="3"
+                maxlength="32"
+                pattern="[A-Za-z0-9_]+"
+                placeholder="Letters, numbers or underscores"
+            /></label>
+            <label
+              >Password<input
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+                minlength="12"
+                maxlength="128"
+                placeholder="At least 12 characters"
+            /></label>
+            <label id="replacement-field" hidden
+              >New password<input
+                type="password"
+                name="replacement"
+                autocomplete="new-password"
+                required
+                minlength="12"
+                maxlength="128"
+                disabled
+            /></label>
+          </div>
+          <p class="error" role="alert" id="account-error"></p>
+        </div>
+        <div class="dialogfoot">
+          <button type="button" id="account-switch" class="link">Create account</button>
+          <button class="btn primary" id="account-submit">Sign in</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="modal" aria-labelledby="modal-title"></dialog>
     <div id="toast" role="status" hidden></div>
     <div id="announce" class="sr" role="status"></div>

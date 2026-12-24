@@ -13,19 +13,25 @@ Browser
                                         ▲
                                         │ claim, renew, save
                                    Node worker
-                                        │ GET, timed locally
+                                        │ HTTP, timed by worker
                                         ▼
-                              Bundled HTTP service
-                            catalog / orders / shipping
+                              Selected HTTP service
+                           custom URL or bundled sample
 ```
 
-There are two HTTP conversations. The browser asks Express to manage a run. The worker sends the measured requests to the fixture, a small service with predictable responses. Refreshing the dashboard adds management requests. Those requests do not count toward the test.
+There are two HTTP conversations. The browser asks Express to manage a run. The worker sends the measured requests to your API or a fixture with predictable responses. Refreshing the dashboard adds management requests. Those requests do not count toward the test.
 
 ### What starts first?
 
 [backend/start.mjs](../backend/start.mjs) reserves the dashboard port, connects to PostgreSQL, runs the schema, starts the fixture on an available loopback port and forks worker.mjs. Forking creates a separate Node process. The parent passes the fixture port and database connection through the environment. Express serves the frontend so a single address works for HTML, scripts and JSON.
 
 The fixture and Express share the parent process. The worker runs separately. PostgreSQL is a database server. These are three different responsibilities even on one laptop.
+
+## How a URL becomes a live request
+
+**Test URL live** copies the method, URL and pattern into the live form. The browser caps concurrency at two and resets the start rate to one per second. It requires confirmation before submitting. The API calls [destination.mjs](../backend/runner/destination.mjs) to validate the URL before accepting the job. The worker repeats validation just before execution.
+
+For a hosted target, the server verifies the exact URL against the local file and checks DNS answers. [client.mjs](../backend/runner/client.mjs) uses the checked address for the connection and keeps the original hostname for HTTPS certificate checks. It never follows a redirect. It counts oversized responses separately. The worker sends no Studio authentication data or fixture attempt headers to custom targets.
 
 ## Five useful code readings
 

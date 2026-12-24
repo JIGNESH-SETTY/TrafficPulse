@@ -17,7 +17,9 @@ function updateTarget(report = false, clamp = false) {
   $('slider').max = $('users').max = $('maximum').textContent = max;
   if (clamp && host && Number($('users').value) > max) $('users').value = max;
   $('url-error').hidden = !(report && error);
-  $('url-error').textContent = error || '';
+  $('url-error').textContent = error
+    ? error + ' For your own GET endpoint, choose Test URL live.'
+    : '';
   $('url').setAttribute('aria-invalid', !!(report && error));
   document.querySelector('.address').setAttribute('aria-invalid', !!(report && error));
   return updateUsers() && !!host;
@@ -128,7 +130,7 @@ function finish(stop) {
   $('mode-title').textContent = 'Simulation mode';
   document.body.classList.remove('is-running');
   $('run').classList.remove('danger');
-  $('run').innerHTML = icon('play') + 'Run test<kbd>Ctrl ↵</kbd>';
+  $('run').innerHTML = icon('play') + 'Simulate<kbd>Ctrl ↵</kbd>';
   runs.unshift(current);
   runs = runs.slice(0, 50);
   selected = selected.filter((id) => runs.some((run) => run.id === id));

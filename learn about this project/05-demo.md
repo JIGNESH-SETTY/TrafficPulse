@@ -10,7 +10,7 @@ Run npm test from the project root. Start the app with npm start and use the add
 
 **0:30–1:00 — Make a prediction.** Choose orders, two users, five starts per second and five seconds. A maximum of 25 attempts can begin. If 21–25 complete normally, expect three HTTP 503 results. The exact total depends on timing.
 
-**1:00–1:30 — Inspect an outcome.** Open the timeline and switch to P95. Expand Inspect time windows. Point out a window with an error. Divide the failures by finished attempts. Explain how the job can show completed despite the failures.
+**1:00–1:30 — Inspect an outcome.** Open the timeline and switch to P95. Expand Inspect time windows. Point out a window with an error. Divide the failures by finished attempts. Explain how the job can show completed despite the failures. Select Targets missed in Live history, then clear the filter before comparing reports.
 
 **1:30–2:00 — Prove persistence.** Refresh and reopen an earlier run. Use Compare on the other row. Explain that the endpoint changed and this is a comparison of two behaviors, not evidence that a release got faster.
 
@@ -38,12 +38,12 @@ This exercise shows how a requirement moves through the service, UI copy and tes
 | initdb or pg_ctl cannot be found | PostgreSQL server tools and PG_BIN | The local launcher needs server binaries, not only a SQL client |
 | Address already in use | Open the existing app or choose another PORT | Avoid starting two copies against one private cluster |
 | No live endpoints | Use the URL printed by npm start, then Refresh | A static preview server cannot serve the live API |
-| Live history looks empty | Same browser profile, host and cookie | localhost and 127.0.0.1 can have different workspace cookies |
+| Live history looks empty | Same account or guest browser profile, host and cookie | localhost and 127.0.0.1 can have different workspace cookies |
 | A second run is rejected | Check the active job and retry key | One test can occupy the shared fixture |
 | A run looks stuck | Check the server terminal, then reload | The worker can finish while the dashboard is disconnected |
 | A live latency value is blank | Look for timeouts or an empty window | A percentile needs at least one complete response |
 | Studio shows huge RPS | Verify the mode and profile | Simulation uses generated values and larger user counts |
-| Tests fail during setup | Check that port 55440 is available and no other suite is running | Integration tests use a separate private cluster |
+| Tests fail during setup | Check that port 15440 is available and no other suite is running | Integration tests use a separate private cluster |
 
 ## Self-check
 

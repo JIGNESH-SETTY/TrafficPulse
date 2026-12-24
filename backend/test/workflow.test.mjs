@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -10,7 +11,7 @@ import { createFixture } from '../fixture.mjs';
 import { execute } from '../runner/execute.mjs';
 
 test('Express, PostgreSQL and the HTTP fixture', async (t) => {
-  const database = localDatabase('.trafficpulse/test', 55440);
+  const database = localDatabase('.trafficpulse/test', 15440);
   const pool = connect(database.url);
   const server = createApp(pool).listen(0, '127.0.0.1');
   const fixture = createFixture().listen(0, '127.0.0.1');
@@ -36,7 +37,14 @@ test('Express, PostgreSQL and the HTTP fixture', async (t) => {
       headers: { cookie: identity, 'Content-Type': 'application/json', 'Idempotency-Key': key },
       body: JSON.stringify(body),
     });
-  const profile = { target: 'orders', duration: 5, users: 2, maxRps: 5, pattern: 'spike' };
+  const profile = {
+    limits: { p95: 300, errorRate: 0 },
+    target: 'orders',
+    duration: 5,
+    users: 2,
+    maxRps: 5,
+    pattern: 'spike',
+  };
   const key = randomUUID();
   const run = (job) =>
     execute(
@@ -46,9 +54,46 @@ test('Express, PostgreSQL and the HTTP fixture', async (t) => {
       (...args) => publish(pool, job, ...args)
     );
 
+  await t.test(
+    'worker readiness and session rotation protect separate live histories',
+    async () => {
+      assert.equal((await get('/health')).status, 200);
+      const credentials = { username: 'demo_user', password: randomUUID() };
+      const create = await post('/register', credentials);
+      assert.equal(create.status, 200);
+      const first = create.headers.get('set-cookie').split(';')[0];
+      const queued = await post('/runs', profile, randomUUID(), first);
+      const row = await queued.json();
+      assert.equal(queued.status, 202);
+      assert.equal((await get('/runs/' + row.id)).status, 404);
+      await post('/runs/' + row.id + '/stop', {}, randomUUID(), first);
+      assert.equal((await post('/login', { ...credentials, password: randomUUID() })).status, 401);
+      const login = await post('/login', credentials);
+      const second = login.headers.get('set-cookie').split(';')[0];
+      assert.equal((await get('/account', first)).status, 401);
+      assert.equal((await (await get('/runs', second)).json())[0].id, row.id);
+      const replacement = randomUUID();
+      const change = await post(
+        '/password',
+        { password: credentials.password, replacement },
+        randomUUID(),
+        second
+      );
+      assert.equal(change.status, 200);
+      const renewed = change.headers.get('set-cookie').split(';')[0];
+      assert.equal((await get('/runs', second)).status, 401);
+      assert.equal((await post('/login', credentials)).status, 401);
+      await post('/logout', {}, randomUUID(), renewed);
+      assert.equal((await get('/runs', renewed)).status, 401);
+      assert.equal((await get('/runs', second)).status, 401);
+      assert.deepEqual(await (await get('/runs')).json(), []);
+    }
+  );
+
   await t.test('rejects unapproved input and excessive rates', async () => {
     for (const bad of [
       { url: 'https://example.com' },
+      { limits: { p95: 0, errorRate: 200 } },
       { users: 3 },
       { maxRps: 6 },
       { duration: 20 },
@@ -78,6 +123,7 @@ test('Express, PostgreSQL and the HTTP fixture', async (t) => {
     assert.ok(report.summary.started <= 25 && report.summary.started >= 7);
     assert.equal(report.summary.failed, Math.floor(report.summary.started / 7));
     assert.equal(report.summary.pending, 0);
+    assert.equal(report.evaluation.passed, false);
     assert.equal(
       report.samples.reduce((n, s) => n + s.finished, 0),
       report.summary.finished
@@ -109,8 +155,36 @@ test('Express, PostgreSQL and the HTTP fixture', async (t) => {
     await work;
     const stopped = await (await get('/runs/' + active.id)).json();
     assert.equal(stopped.status, 'stopped');
+    assert.equal(stopped.evaluation, null);
     assert.equal(stopped.summary.pending, 0);
   });
+
+  await t.test(
+    'a custom URL sends real GETs to a separate API and records the correct result',
+    async (t) => {
+      const received = [];
+      const service = createServer((req, res) => {
+        received.push({ method: req.method, path: req.url, attempt: req.headers['x-attempt'] });
+        res.writeHead(201).end('ok');
+      }).listen(0, '127.0.0.1');
+      t.after(() => service.close());
+      await once(service, 'listening');
+      const url = 'http://localhost:' + service.address().port + '/api/books';
+      const custom = { ...profile, target: 'custom', url, maxRps: 1, users: 1 };
+      assert.equal((await post('/runs', custom)).status, 422);
+      const accepted = await post('/runs', { ...custom, authorized: true });
+      assert.equal(accepted.status, 202);
+      const created = await accepted.json();
+      await run(await claim(pool));
+      const result = await (await get('/runs/' + created.id)).json();
+      assert.equal(result.profile.url, url);
+      assert.equal(result.status, 'completed');
+      assert.ok(received.length >= 4 && received.length <= 5);
+      assert.equal(result.summary.codes[201], received.length);
+      for (const request of received)
+        assert.deepEqual(request, { method: 'GET', path: '/api/books', attempt: undefined });
+    }
+  );
 
   await t.test('expired workers cannot publish or rerun', async () => {
     await post('/runs', profile);

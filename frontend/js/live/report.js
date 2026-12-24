@@ -3,6 +3,8 @@ const display = (value, unit = '') => (value == null ? '—' : value + unit);
 const seconds = (ms) => (ms / 1000).toFixed(2) + 's';
 const timestamp = (date) => new Date(date).toLocaleString();
 
+const label = (profile) => (profile.method ?? 'GET') + ' ' + (profile.url ?? '/' + profile.target);
+
 export function showHistory(rows, selected) {
   const container = element('live-history');
   if (!rows.length) {
@@ -13,9 +15,9 @@ export function showHistory(rows, selected) {
     .map((run) => {
       const { profile, summary } = run;
       return `<tr class="${run.id === selected ? 'selected' : ''}">
-      <td><button class="link" data-report="${run.id}">GET /${profile.target}</button>
+      <td><button class="link" data-report="${run.id}">${escapeHTML(label(profile))}</button>
       <span class="sub">${timestamp(run.created_at)}</span></td>
-      <td>${run.status}</td><td>${profile.users} VU · ${profile.pattern} · ${profile.duration}s</td>
+      <td>${run.status}${run.evaluation ? (run.evaluation.passed ? '<span class="met">Targets met</span>' : '<span class="missed">Targets missed</span>') : ''}</td><td>${profile.users} VU · ${profile.pattern} · ${profile.duration}s</td>
       <td>${display(summary?.rps)}</td><td>${display(summary?.p95, ' ms')}</td>
       <td>${display(summary?.errorRate, '%')}</td>
       <td><div class="actions"><button class="btn small" data-reuse="${run.id}">Use profile</button>
@@ -61,7 +63,7 @@ export function showChart(run) {
 export function showReport(run) {
   const { profile, summary } = run;
   element('live-report').hidden = false;
-  element('report-title').textContent = 'GET /' + profile.target + ' · ' + run.status;
+  element('report-title').textContent = label(profile) + ' · ' + run.status;
   element('report-profile').textContent = [
     timestamp(run.created_at),
     profile.users + ' VU',
@@ -73,6 +75,21 @@ export function showReport(run) {
   ]
     .filter(Boolean)
     .join(' · ');
+  const grade = element('grade');
+  grade.hidden = !run.evaluation;
+  if (run.evaluation) {
+    const { passed, checks } = run.evaluation;
+    grade.innerHTML =
+      (passed
+        ? '<strong class="met">Targets met</strong>'
+        : '<strong class="missed">Targets missed</strong>') +
+      checks
+        .map(
+          (c) =>
+            `<span class="${c.passed ? 'met' : 'missed'}">${c.name} ≤ ${c.limit} ${c.unit} · ${c.actual === null ? 'No data' : c.passed ? 'Pass' : 'Miss'}</span>`
+        )
+        .join('');
+  }
   const stats = [
     ['Finished', summary?.finished],
     ['Avg. throughput', summary?.rps, ' req/s'],
@@ -142,10 +159,10 @@ export function compareReports(current, other) {
   const [first, last] = [current, other].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const description = (
     run
-  ) => `<p><strong>GET /${run.profile.target}</strong> · ${timestamp(run.created_at)}
+  ) => `<p><strong>${escapeHTML(label(run.profile))}</strong> · ${timestamp(run.created_at)}
     · ${run.profile.users} VU · ${run.profile.pattern} · ${run.profile.maxRps} starts/s
     · ${run.profile.duration}s · ${run.status}</p>`;
-  const different = Object.keys(first.profile).some((k) => first.profile[k] !== last.profile[k]);
+  const different = JSON.stringify(first.profile) !== JSON.stringify(last.profile);
   const partial = [first, last].some((run) => run.status !== 'completed');
   const warning =
     different || partial

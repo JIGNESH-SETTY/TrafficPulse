@@ -1,6 +1,8 @@
-import { get } from 'node:http';
+import { configure } from './templates.mjs';
+import { destination } from './destination.mjs';
+import { measure } from './client.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { targets, timeoutMs, windowMs, profileSchema } from './profiles.mjs';
+import { windowMs, profileSchema } from './profiles.mjs';
 import { sample, summarize } from './metrics.mjs';
 
 export function userLimit(profile, elapsed) {
@@ -11,29 +13,13 @@ export function userLimit(profile, elapsed) {
   );
 }
 
-// Read the complete response. A redirect is just another HTTP result.
-function measure(port, path, index, stopSignal) {
-  const deadline = AbortSignal.timeout(timeoutMs);
-  const signal = AbortSignal.any([deadline, stopSignal]);
-  return new Promise((resolve) => {
-    const request = get(
-      { hostname: '127.0.0.1', port, path, signal, headers: { 'X-Attempt': index } },
-      (response) => {
-        response.once('end', () => resolve(response.statusCode));
-        response.once('error', () => resolve('transport'));
-        response.resume();
-      }
-    );
-    request.once('error', () => {
-      if (stopSignal.aborted) resolve('cancelled');
-      else resolve(deadline.aborted ? 'timeout' : 'transport');
-    });
-  });
-}
-
 export async function execute(job, port, checkStatus, save) {
   const profile = profileSchema.parse(job.profile);
-  const path = targets.find((target) => target.id === profile.target).path;
+  const endpoint = await configure(
+    await destination(profile, port, Number(process.env.PORT || 3000)),
+    profile,
+    job.workspace_id
+  );
   const duration = profile.duration * 1000;
   const attempts = [];
   const controller = new AbortController();
@@ -49,7 +35,7 @@ export async function execute(job, port, checkStatus, save) {
     const sent = elapsed();
     const attempt = {};
     attempts.push(attempt);
-    attempt.done = measure(port, path, attempts.length, controller.signal).then((outcome) => {
+    attempt.done = measure(endpoint, attempts.length, controller.signal).then((outcome) => {
       attempt.end = elapsed();
       attempt.latencyMs = Math.round(attempt.end - sent);
       attempt.outcome = outcome;

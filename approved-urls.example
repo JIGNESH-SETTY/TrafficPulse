@@ -1,0 +1,5 @@
+# Copy this file to approved-urls.local in the project root.
+# Add one exact, authorized public HTTPS URL per line.
+# Do not include passwords, fragments, query strings or API keys.
+# Also configure PULSE_DNS_TOKEN and the DNS TXT record described in guide 06.
+# https://staging.example.com/api/products

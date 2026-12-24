@@ -11,7 +11,7 @@ It helps developers see how request rate, concurrency and response time interact
 Creating a run starts an asynchronous process with deadlines, cancellation, ownership, real HTTP timing and incremental reports. The hard part is keeping those results consistent during retries, refreshes and failures.
 
 **3. Is the traffic real?**  
-In Live tests, yes. A worker opens HTTP connections to the bundled service. Its response behavior is deliberately controlled. The browser simulator uses formulas. Be specific about which screen and which numbers you are discussing.
+In Live tests, yes. A worker opens HTTP connections to an authorized API or the bundled service. The bundled responses have deliberately controlled behavior. The browser simulator uses formulas. Be specific about which screen and which numbers you are discussing.
 
 **4. What is an interesting design decision?**  
 A job can complete even if several requests return 503. The job status describes execution. The error rate describes target behavior. Combining the two would make it difficult to distinguish a broken runner from a service returning errors.
@@ -46,7 +46,7 @@ A 503 is a complete HTTP response with an error status. A timeout means the dead
 It measures elapsed time with a monotonic clock. The measurement interval should remain meaningful when a wall clock changes. PostgreSQL timestamps provide human-readable dates for reports.
 
 **14. Why use the built-in HTTP client instead of Axios?**  
-The worker needs a fixed GET, a completion event, a deadline and explicit status handling. Node HTTP provides those directly. Axios is useful for more complex shared client configuration. The browser uses Fetch for same-origin JSON calls.
+The worker needs a validated request, a completion event, a deadline and explicit status handling. Node HTTP provides those directly. Axios is useful for more complex shared client configuration. The browser uses Fetch for same-origin JSON calls.
 
 ## Express and SQL
 
@@ -105,5 +105,29 @@ Start with access control and approved test environments, isolate the target and
 
 **32. What limitation did you discover?**  
 One example is that a half-second window may show six completions per second while the scheduler allows only five starts per second. Explain the boundary effect and show the underlying window table. Another is that deleting the workspace cookie loses access to live history.
+
+**33. Can the test complete and still miss its performance targets?**
+
+Yes. A local orders run finished 23 attempts with 20 HTTP 200s and three HTTP 503s. That is 3 ÷ 23 × 100 = 13.04% errors. P95 was 455 ms. Both exceeded the saved targets of 5% and 300 ms. The worker completed normally. Your next run may give different timings.
+
+**34. What happens if a report is incomplete?**
+
+[checks.mjs](../backend/runner/checks.mjs) skips stopped and failed runs, old profiles without limits and runs without finished attempts. A completed run with only timeouts has no HTTP P95. It cannot pass the latency check. The error threshold uses the unrounded fraction so 1 out of 3 errors exceeds a 33.33% limit.
+
+**35. How does the dashboard know whether the worker is available?**
+
+The worker sends a message to the launcher after successful database operations. The API checks the age of the latest message and queries PostgreSQL. A five-second gap makes the worker unavailable. This is a readiness check, while the lease on a specific run prevents a stale worker from publishing results.
+
+**36. Can a user change accounts without losing guest results?**
+
+Yes. Each account gets a separate workspace row. The guest session remains in its own cookie. On logout the server invalidates the account session. Refreshing the live view then loads the guest reports. Simulation data stays in browser storage and is shared by people using that browser profile.
+
+**37. How did you verify the requests reached a separate application?**
+
+A browser check entered a temporary books API URL in Studio. The API independently logged ten GET requests. TrafficPulse recorded ten HTTP 200 responses over the ten-second run. Compare these counts in your own demo and use your actual measurements.
+
+**38. What stops a URL from redirecting the runner somewhere else?**
+
+The client records the original status and never follows redirects. For hosted endpoints the server requires an exact approved URL and checks DNS TXT ownership and public IPv4 answers. The worker connects to the validated address. The permission checkbox records the user's confirmation. It does not prove domain ownership.
 
 [Next — demo and debugging](05-demo.md)

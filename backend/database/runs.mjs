@@ -51,8 +51,8 @@ export async function submit(pool, workspace, key, profile) {
 export async function history(pool, workspace, before) {
   const result = await pool.query(
     `SELECT ${fields} FROM runs WHERE workspace_id=$1
-     AND ($2::uuid IS NULL OR created_at < (SELECT created_at FROM runs WHERE workspace_id=$1 AND id=$2))
-     ORDER BY created_at DESC LIMIT 20`,
+     AND ($2::uuid IS NULL OR (created_at,id) < (SELECT created_at,id FROM runs WHERE workspace_id=$1 AND id=$2))
+     ORDER BY created_at DESC,id DESC LIMIT 20`,
     [workspace, before]
   );
   return result.rows;
@@ -94,7 +94,7 @@ export async function claim(pool) {
        lease_until=now()+interval '5 seconds'
      WHERE id=(SELECT id FROM runs WHERE status='queued'
        ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)
-     RETURNING id,profile,worker_token`,
+     RETURNING id,profile,worker_token,workspace_id`,
     [randomUUID()]
   );
   return rows[0];

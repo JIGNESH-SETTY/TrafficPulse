@@ -16,11 +16,20 @@ process.on('SIGTERM', () => {
 });
 pool.on('error', (error) => console.error('Worker connection:', error.message));
 
+let lastSignal = 0;
+function signalReady() {
+  if (process.connected && Date.now() - lastSignal >= 1000) {
+    process.send('ready');
+    lastSignal = Date.now();
+  }
+}
+
 while (!closing) {
   let job;
   try {
     await recover(pool);
     job = await claim(pool);
+    signalReady();
     if (!job) {
       await sleep(300);
       continue;
@@ -28,9 +37,11 @@ while (!closing) {
     await execute(
       job,
       port,
-      () => {
+      async () => {
         if (closing) throw new Error('Shutting down');
-        return heartbeat(pool, job);
+        const state = await heartbeat(pool, job);
+        signalReady();
+        return state;
       },
       (point, summary, done) => publish(pool, job, point, summary, done)
     );

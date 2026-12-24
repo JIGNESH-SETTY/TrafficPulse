@@ -21,7 +21,7 @@ function binary(name) {
   return name;
 }
 
-export function localDatabase(directory = '.trafficpulse', port = 55439) {
+export function localDatabase(directory = '.trafficpulse', port = 15439) {
   const root = resolve(directory);
   const data = join(root, 'data');
   const secret = join(root, 'password');
@@ -53,7 +53,13 @@ export function localDatabase(directory = '.trafficpulse', port = 55439) {
       .status === 0;
   const owned = !running();
   if (owned) {
-    control('-l', join(root, 'postgres.log'), '-o', `-h 127.0.0.1 -p ${port}`, 'start');
+    control(
+      '-l',
+      join(root, 'postgres.log'),
+      '-o',
+      `-h 127.0.0.1 -p ${port}${process.platform === 'win32' ? '' : " -c unix_socket_directories=''"}`,
+      'start'
+    );
   }
   return {
     url: `postgres://pulse:${password}@127.0.0.1:${port}/postgres`,

@@ -5,12 +5,14 @@
   "description": "Local API measurements and simulated traffic profiles",
   "engines": { "node": ">=22.13" },
   "scripts": {
+    "reset-password":"node backend/admin.mjs",
     "start": "node backend/start.mjs",
     "test": "node --test frontend/tests/*.test.js backend/test/*.test.mjs",
     "format": "prettier --write \"backend/**/*.mjs\" \"frontend/**/*.{html,js,css}\""
   },
   "dependencies": {
     "express": "^5.1.0",
+    "ipaddr.js": "^1.9.1",
     "pg": "^8.16.3",
     "zod": "^4.1.0"
   },

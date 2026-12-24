@@ -142,7 +142,7 @@ const actions = {
   copy,
 };
 document.addEventListener('keydown', (e) => {
-  if (modal.open || screen === 'home') return;
+  if (modal.open || $('account-dialog').open || screen === 'home') return;
   if (e.key === 'Escape') {
     if ($('graph').classList.contains('expanded')) expand();
     document.body.classList.remove('menu-open');

@@ -139,3 +139,156 @@ body:has(#live:not([hidden]))
     font-size: 12px;
   }
 }
+.account-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#account-open {
+  max-width: 165px;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: 34px;
+}
+#account-fields label {
+  display: block;
+  margin-top: 16px;
+}
+#account-fields input {
+  margin-top: 6px;
+}
+#account-dialog .dialogfoot {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+#account-error:empty {
+  display: none;
+}
+#history-filters,
+.limits,
+#grade {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text);
+}
+#history-filters {
+  margin-bottom: 12px;
+}
+#filter-text {
+  max-width: 290px;
+}
+.limits {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.limits input {
+  width: 78px;
+  padding: 6px;
+  color: var(--ink);
+}
+.limits label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#grade {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+.met {
+  color: var(--good);
+}
+.missed {
+  color: var(--bad);
+}
+#live-history .met,
+#live-history .missed {
+  display: block;
+  font-size: 12px;
+}
+@media (max-width: 680px) {
+  #live .pagehead {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .limits span {
+    width: 100%;
+  }
+  #live .limits label {
+    font-size: 12px;
+  }
+  .limits input {
+    width: 65px;
+  }
+  #filter-text {
+    max-width: none;
+  }
+}
+#studio-live {
+  height: auto;
+  white-space: nowrap;
+  color: var(--blue);
+  border-color: var(--border);
+}
+#custom-target {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+#live-url {
+  font-family: var(--mono);
+  font-size: 14px;
+}
+#live #custom-target p {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#custom-target .consent {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--text);
+}
+#authorized {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+  margin: 0;
+}
+#report-title,
+.dialogbody strong {
+  overflow-wrap: anywhere;
+}
+#live-history .link {
+  max-width: 300px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+@media (max-width: 900px) {
+  #studio-live {
+    min-height: 40px;
+    justify-content: center;
+  }
+  .request {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .request .address {
+    grid-column: 1/-1;
+  }
+  #run {
+    min-width: 0;
+    justify-content: center;
+  }
+}

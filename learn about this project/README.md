@@ -16,7 +16,7 @@ For installation use the [project README](../README.md). The fastest way to unde
 
 ## A 30-second explanation
 
-> TrafficPulse is a local API performance lab. The simulation studio lets me explore traffic patterns without contacting the entered URL. In live mode a Node worker sends real HTTP requests to a bundled service. Express handles the dashboard and PostgreSQL stores the job and its measurements. I can refresh the page, stop a test, compare reports and explain how the numbers were calculated.
+> TrafficPulse is a local API performance lab. The simulation studio lets me explore traffic patterns without contacting the entered URL. In live mode a Node worker sends real HTTP requests to my own approved GET endpoint or a bundled service. Express handles the dashboard and PostgreSQL stores the job and its measurements. I can refresh the page, stop a test, compare reports and explain how the numbers were calculated.
 
 Follow that with a concrete observation. For example, try the orders endpoint and point out the 503 responses. Say how many you saw in your run.
 
@@ -25,7 +25,7 @@ Follow that with a concrete observation. For example, try the orders endpoint an
 1. Open Live tests. Show the catalog profile with two users and five starts per second. Explain that one setting controls outstanding requests and the other controls how frequently they start.
 2. Click Run live test. Explain that Express accepts a job and returns its ID. The worker continues independently.
 3. Switch the timeline to P95, inspect a time window and refresh. Explain why PostgreSQL can restore the report.
-4. Show the orders endpoint. Every seventh attempt returns 503, so you can verify the error count. A completed run can include errors.
+4. Show the orders endpoint and its performance targets. Every seventh attempt returns 503, so you can verify the error count. A completed run can include errors.
 5. Open Simulation studio. Point to the simulation label before discussing 500 users. The high-volume graph is generated mathematically.
 
 ## What your current skills cover
@@ -40,11 +40,15 @@ You know Node, Express, Axios, REST, PostgreSQL, MySQL and jQuery. Start with th
 
 ## Four honest boundaries
 
-- The service is a local lab with controlled responses. No remote endpoint can be submitted to the live API.
-- A browser cookie identifies a workspace. Clearing it removes normal access to its reports. There is no password recovery or multi-user role system.
-- Real HTTP latency includes local scheduling overhead. The target shares a process with Express. Do not quote these results as a production benchmark.
+- Custom GET requests can reach development APIs and explicitly approved HTTPS endpoints. The [setup guide](../README.md#test-your-own-api) explains the limits.
+- Guest history depends on a browser cookie. Local accounts have separate live history, accessible by signing in again. There is no password recovery or multi-user role system.
+- Real HTTP latency includes local scheduling overhead. The bundled target shares a process with Express. Your own API runs separately. Do not quote these results as a production benchmark.
 - The simulator and the live worker use different calculations. Keep their reports separate.
 
 ## How to prepare for questions about tools
 
 Describe how you actually built and reviewed the project. If you used AI, explain where it helped and which checks you performed yourself. Avoid guessing a percentage. A stronger answer is a demonstration you can reproduce, such as predicting the error count, changing the fixture behavior and updating its test. Only claim work you have completed.
+
+## Running your own tests and hosting a demo
+
+[06 · Request templates, DNS verification, account recovery, Docker and free Render deployment](06-live-and-render.md)

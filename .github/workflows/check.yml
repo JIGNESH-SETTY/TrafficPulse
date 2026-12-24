@@ -1,0 +1,22 @@
+name: Verify and package
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: PG_BIN="$(pg_config --bindir)" npm test
+      - run: docker build -t trafficpulse .
+      - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: docker save trafficpulse | gzip > trafficpulse.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: trafficpulse-image
+          path: trafficpulse.tar.gz

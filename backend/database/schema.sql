@@ -5,6 +5,13 @@ CREATE TABLE IF NOT EXISTS workspaces (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Existing guest rows keep their cookie and have no username.
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS username text;
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS password_key bytea;
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS salt text;
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS expires_at timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS unique_username ON workspaces(username);
+
 CREATE TABLE IF NOT EXISTS runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES workspaces(id),

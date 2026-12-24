@@ -6,7 +6,7 @@ import { createFixture } from './fixture.mjs';
 import { localDatabase } from './database/local.mjs';
 import { connect, migrate } from './database/runs.mjs';
 
-const port = Number(process.env.PORT || 3030);
+const port = Number(process.env.PORT || 3000);
 const api = createServer();
 const fixture = createFixture();
 let worker,
@@ -29,7 +29,7 @@ async function shutdown() {
 
 async function start() {
   // Reserve the app port before opening the managed database.
-  api.listen(port, '127.0.0.1');
+  api.listen(port, process.env.CONTAINER_MODE ? '0.0.0.0' : '127.0.0.1');
   await once(api, 'listening');
   if (!process.env.DATABASE_URL) local = localDatabase();
   const url = process.env.DATABASE_URL || local.url;
@@ -39,7 +39,12 @@ async function start() {
   fixture.listen(0, '127.0.0.1');
   await once(fixture, 'listening');
   const env = { ...process.env, DATABASE_URL: url, FIXTURE_PORT: String(fixture.address().port) };
+  let lastSignal = 0;
+  const ready = () => Date.now() - lastSignal < 5000;
   worker = fork(new URL('./worker.mjs', import.meta.url), [], { env });
+  worker.on('message', (message) => {
+    if (message === 'ready') lastSignal = Date.now();
+  });
   worker.once('exit', () => {
     if (!closing) {
       console.error('Worker exited. Restart TrafficPulse.');
@@ -47,7 +52,7 @@ async function start() {
       shutdown();
     }
   });
-  api.on('request', createApp(pool));
+  api.on('request', createApp(pool, ready));
   console.log('TrafficPulse ready at http://127.0.0.1:' + port);
 }
 

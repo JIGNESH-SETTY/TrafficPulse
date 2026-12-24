@@ -1,0 +1,10 @@
+{
+  "create-test-item": {
+    "workspace": "replace-with-your-account-workspace-uuid",
+    "url": "http://localhost:4000/api/items",
+    "method": "POST",
+    "headers": {"X-Environment": "test"},
+    "query": {"preview":"true"},
+    "json": {"name":"Disposable test item"}
+  }
+}
